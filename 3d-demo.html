@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#07040d" />
+<title>Gift for Hala</title>
+<style>
+  :root{
+    --ink:#f9edf4;
+    --gold:#f3d59b;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    overflow:hidden;
+    background:#07040d;
+    color:var(--ink);
+    font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+    -webkit-tap-highlight-color:transparent;
+    -webkit-user-select:none;
+    user-select:none;
+    touch-action:none;
+  }
+
+  /* ---------- night sky ---------- */
+  .sky{position:fixed;inset:0;
+    background:radial-gradient(125% 90% at 50% -12%, #3a1240 0%, #1d0a28 44%, #0a0512 100%);}
+  .sky::after{content:"";position:absolute;inset:0;
+    background:radial-gradient(62% 42% at 50% 64%, rgba(255,95,155,.18), rgba(255,95,155,0) 72%);
+    animation:haze 9s ease-in-out infinite;}
+  @keyframes haze{0%,100%{opacity:.5}50%{opacity:1}}
+
+  .dust{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+  .mote{position:absolute;border-radius:50%;
+    background:radial-gradient(circle,#fff 0%,rgba(255,214,232,.85) 40%,rgba(255,150,195,0) 72%);
+    opacity:0;animation:rise linear infinite}
+  @keyframes rise{
+    0%{transform:translate3d(0,0,0) scale(.4);opacity:0}
+    12%{opacity:.9}
+    70%{opacity:.55}
+    100%{transform:translate3d(var(--dx,0px),-72vh,0) scale(1.1);opacity:0}
+  }
+
+  /* ---------- stage ---------- */
+  .stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+    perspective:1600px;perspective-origin:50% 46%;}
+
+  .halo{position:absolute;left:50%;top:50%;width:86vmin;height:86vmin;
+    margin:-43vmin 0 0 -43vmin;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,150,180,.55) 0%,rgba(255,70,135,.24) 36%,rgba(120,25,90,0) 70%);
+    filter:blur(14px);opacity:0;transform:scale(.35);
+    transition:opacity 1.7s ease .25s, transform 2.6s cubic-bezier(.18,.85,.2,1) .15s;}
+  body.open .halo{opacity:1;transform:scale(1);
+    animation:breathe 5.5s ease-in-out 2s infinite}
+  @keyframes breathe{
+    0%,100%{filter:blur(14px) brightness(1);transform:scale(1)}
+    50%{filter:blur(20px) brightness(1.5);transform:scale(1.06)}
+  }
+
+  .flower{position:relative;width:0;height:0;
+    transform-style:preserve-3d;opacity:0;transition:opacity .7s ease .1s;
+    animation:float 8s ease-in-out infinite;}
+  body.open .flower{opacity:1}
+  @keyframes float{0%,100%{transform:translateY(-1.1vmin)}50%{transform:translateY(1.1vmin)}}
+
+  .tilt{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;
+    transform:rotateX(-46deg) rotateY(var(--drag,0deg)) scale(var(--zoom,1));}
+  .spin{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;
+    animation:spin 40s linear infinite;}
+  @keyframes spin{from{transform:rotateY(0deg)}to{transform:rotateY(360deg)}}
+
+  /* ---------- petals ---------- */
+  .holder{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;
+    transform:rotateY(var(--a));}
+  .petal{position:absolute;
+    left:calc(var(--w) / -2);
+    top:calc(var(--h) * -1);
+    width:var(--w);height:var(--h);
+    transform-origin:50% 100%;
+    border-radius:50% 50% 46% 46% / 64% 64% 36% 36%;
+    background:
+      radial-gradient(58% 40% at 50% 92%, rgba(255,246,250,.85), rgba(255,246,250,0) 72%),
+      linear-gradient(to top, var(--c1) 0%, var(--c2) 58%, var(--c3) 100%);
+    box-shadow:
+      inset 0 -12px 22px -12px rgba(70,4,34,.55),
+      inset 0 8px 14px -8px rgba(255,255,255,.4);
+    opacity:0;
+    transform:translateY(var(--lift)) rotateY(var(--ry,0deg)) rotateZ(var(--rz,0deg)) rotateX(var(--tx)) scale(.05);
+    animation:bloom .95s cubic-bezier(.16,.9,.24,1) forwards;
+    animation-delay:var(--d);
+  }
+  @keyframes bloom{
+    0%{opacity:0;transform:translateY(var(--lift)) rotateY(var(--ry,0deg)) rotateZ(var(--rz,0deg)) rotateX(4deg) scale(.05)}
+    55%{opacity:1}
+    100%{opacity:1;transform:translateY(var(--lift)) rotateY(var(--ry,0deg)) rotateZ(var(--rz,0deg)) rotateX(var(--tx)) scale(1)}
+  }
+  /* soft sheen on each petal */
+  .petal::after{content:"";position:absolute;inset:0;border-radius:inherit;
+    background:radial-gradient(48% 32% at 50% 22%, rgba(255,255,255,.34), rgba(255,255,255,0) 74%);}
+  /* veins and depth */
+  .petal::before{content:"";position:absolute;inset:0;border-radius:inherit;
+    background:
+      repeating-linear-gradient(90deg, rgba(120,0,50,.07) 0 1px, rgba(120,0,50,0) 1px 12%),
+      linear-gradient(to top, rgba(80,0,35,.16), rgba(80,0,35,0) 46%);}
+
+  /* ---------- the card she taps ---------- */
+  .veil{position:fixed;inset:0;z-index:10;display:grid;place-items:center;cursor:pointer;
+    background:radial-gradient(92% 72% at 50% 46%, rgba(46,12,50,.55), rgba(6,3,10,.9) 78%);
+    -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+    transition:opacity .95s ease, transform 1.3s cubic-bezier(.3,.9,.2,1), filter .95s ease;}
+  .veil.gone{opacity:0;transform:scale(1.09);filter:blur(7px);pointer-events:none}
+
+  .card{position:relative;padding:11vmin 13vmin;text-align:center;}
+  .card::before{content:"";position:absolute;inset:0;border-radius:50%;
+    border:1px solid rgba(243,213,155,.32);
+    box-shadow:0 0 7vmin rgba(255,150,190,.22), inset 0 0 7vmin rgba(255,120,170,.16);
+    animation:ring 5.5s ease-in-out infinite;}
+  @keyframes ring{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.035);opacity:1}}
+
+  .eyebrow{margin:0 0 1.6vmin;font-size:2.5vmin;letter-spacing:.62em;text-indent:.62em;
+    text-transform:uppercase;color:var(--gold);opacity:.9;}
+  h1{margin:0;font-weight:400;font-style:italic;font-size:14vmin;line-height:1.02;
+    letter-spacing:.015em;
+    background:linear-gradient(178deg,#ffffff 0%,#ffdcea 46%,#f4b3cc 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 6vmin rgba(255,120,170,.4));}
+  .rule{width:22vmin;height:1px;margin:3.2vmin auto 0;
+    background:linear-gradient(90deg,rgba(243,213,155,0),rgba(243,213,155,.85),rgba(243,213,155,0));}
+  .hint{margin:2.8vmin 0 0;font-size:2.1vmin;letter-spacing:.38em;text-indent:.38em;
+    text-transform:uppercase;color:rgba(249,237,244,.55);
+    animation:pulse 2.6s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:.42}50%{opacity:.95}}
+
+  .signature{position:fixed;left:0;right:0;bottom:7vmin;text-align:center;z-index:5;
+    font-style:italic;font-size:3.4vmin;letter-spacing:.06em;color:rgba(255,220,235,.5);
+    opacity:0;transform:translateY(1.2vmin);
+    transition:opacity 1.6s ease 2.1s, transform 1.6s ease 2.1s;pointer-events:none;}
+  body.open .signature{opacity:1;transform:none}
+
+  @media (orientation:portrait){ :root{--zoom:1.12} }
+  @media (orientation:landscape) and (max-height:520px){
+    h1{font-size:16vmin}
+    .card{padding:8vmin 10vmin}
+  }
+</style>
+</head>
+<body>
+  <div class="sky"></div>
+  <div class="dust" id="dust"></div>
+
+  <div class="stage">
+    <div class="halo"></div>
+    <div class="flower">
+      <div class="tilt" id="tilt">
+        <div class="spin" id="spin"></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="signature">for you, Hala</p>
+
+  <div class="veil" id="veil">
+    <div class="card">
+      <p class="eyebrow">Gift for</p>
+      <h1>Hala</h1>
+      <div class="rule"></div>
+      <p class="hint">tap to open</p>
+    </div>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+
+  var body    = document.body;
+  var veil    = document.getElementById('veil');
+  var spin    = document.getElementById('spin');
+  var tilt    = document.getElementById('tilt');
+  var dust    = document.getElementById('dust');
+  var opened  = false;
+  var FAN     = 8;    // how far each petal leans off its radial line
+  var LEAN    = 2.6;  // small in-plane twist, so the bloom looks hand-grown
+
+  /* ---------- background motes ---------- */
+  (function motes() {
+    for (var i = 0; i < 26; i++) {
+      var m = document.createElement('span');
+      m.className = 'mote';
+      var s = 0.7 + Math.random() * 2.4;
+      m.style.width = s + 'vmin';
+      m.style.height = s + 'vmin';
+      m.style.left = (Math.random() * 100) + '%';
+      m.style.top = (72 + Math.random() * 34) + '%';
+      m.style.setProperty('--dx', (Math.random() * 14 - 7) + 'vmin');
+      m.style.animationDuration = (11 + Math.random() * 13) + 's';
+      m.style.animationDelay = (-Math.random() * 20) + 's';
+      dust.appendChild(m);
+    }
+  })();
+
+  /* ---------- the flower ----------
+     Each ring: petal count, petal size (vmin), how far the petal tips over,
+     how high the ring sits, and the colour ramp from base to tip. */
+  var RINGS = [
+    { n: 14, w: 17.0, h: 31.0, tx: 74, lift: 0.0, c1: '#3f0319', c2: '#b8155a', c3: '#ff8fb7', drift: 2.4 },
+    { n: 12, w: 16.4, h: 27.0, tx: 60, lift: 1.2, c1: '#4e0622', c2: '#cd1c62', c3: '#ffa5c5', drift: 2.0 },
+    { n: 10, w: 15.0, h: 22.5, tx: 46, lift: 2.4, c1: '#5f0a2c', c2: '#df2a70', c3: '#ffb9d3', drift: 1.6 },
+    { n:  8, w: 13.0, h: 17.5, tx: 33, lift: 3.6, c1: '#7a1440', c2: '#ee4c88', c3: '#ffcde0', drift: 1.3 },
+    { n:  6, w: 11.0, h: 13.0, tx: 21, lift: 4.8, c1: '#a63361', c2: '#f873a4', c3: '#ffdfea', drift: 1.0 },
+    { n:  4, w:  8.6, h:  9.6, tx:  9, lift: 5.6, c1: '#c4698c', c2: '#ffa8c6', c3: '#fff0f6', drift: 0.7 }
+  ];
+
+  function buildFlower() {
+    var order = 0;
+    RINGS.forEach(function (r) {
+      for (var i = 0; i < r.n; i++) {
+        var angle = (360 / r.n) * i + (r.n % 2 ? 0 : 11) + (Math.random() * 4 - 2);
+        var wob   = (Math.random() * 2 - 1) * r.drift;
+
+        var holder = document.createElement('div');
+        holder.className = 'holder';
+        holder.style.setProperty('--a', angle.toFixed(2) + 'deg');
+
+        var petal = document.createElement('div');
+        petal.className = 'petal';
+        petal.style.setProperty('--w', (r.w * (0.94 + Math.random() * 0.12)).toFixed(2) + 'vmin');
+        petal.style.setProperty('--h', (r.h * (0.94 + Math.random() * 0.12)).toFixed(2) + 'vmin');
+        petal.style.setProperty('--tx', (r.tx + wob).toFixed(2) + 'deg');
+        petal.style.setProperty('--lift', (-r.lift).toFixed(2) + 'vmin');
+        petal.style.setProperty('--c1', r.c1);
+        petal.style.setProperty('--c2', r.c2);
+        petal.style.setProperty('--c3', r.c3);
+        petal.style.setProperty('--ry', ((Math.random() * 2 - 1) * FAN).toFixed(2) + 'deg');
+        petal.style.setProperty('--rz', ((Math.random() * 2 - 1) * LEAN).toFixed(2) + 'deg');
+        // petals open from the outside in
+        petal.style.setProperty('--d', (0.032 * order + Math.random() * 0.08).toFixed(3) + 's');
+
+        holder.appendChild(petal);
+        spin.appendChild(holder);
+        order++;
+      }
+    });
+  }
+
+  /* ---------- sparks where she tapped ---------- */
+  function burst(x, y) {
+    for (var i = 0; i < 18; i++) {
+      var p = document.createElement('span');
+      p.className = 'mote';
+      var s = 0.6 + Math.random() * 1.6;
+      p.style.width = s + 'vmin';
+      p.style.height = s + 'vmin';
+      p.style.left = (x + (Math.random() * 8 - 4)) + 'vw';
+      p.style.top = (y + (Math.random() * 8 - 4)) + 'vh';
+      p.style.setProperty('--dx', (Math.random() * 24 - 12) + 'vmin');
+      p.style.animationDuration = (4 + Math.random() * 4) + 's';
+      p.style.animationDelay = (Math.random() * 0.5) + 's';
+      dust.appendChild(p);
+      (function (node) { setTimeout(function () { node.remove(); }, 9000); })(p);
+    }
+  }
+
+  function open(ev) {
+    if (opened) return;
+    opened = true;
+    buildFlower();
+    body.classList.add('open');
+    veil.classList.add('gone');
+    var x = 50, y = 55;
+    if (ev && ev.clientX != null && window.innerWidth) {
+      x = (ev.clientX / window.innerWidth) * 100;
+      y = (ev.clientY / window.innerHeight) * 100;
+    }
+    burst(x, y);
+    setTimeout(function () { if (veil && veil.parentNode) veil.parentNode.removeChild(veil); }, 1400);
+  }
+
+  veil.addEventListener('click', open);
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); open(); }
+  });
+
+  /* ---------- drag to turn the flower ---------- */
+  var dragging = false, lastX = 0, drag = 0;
+  window.addEventListener('pointerdown', function (e) {
+    if (!opened) return;
+    dragging = true; lastX = e.clientX;
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    drag += (e.clientX - lastX) * 0.35;
+    lastX = e.clientX;
+    tilt.style.setProperty('--drag', drag.toFixed(1) + 'deg');
+  });
+  window.addEventListener('pointerup', function () { dragging = false; });
+  window.addEventListener('pointercancel', function () { dragging = false; });
+})();
+</script>
+</body>
+</html>
